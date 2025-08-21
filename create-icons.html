@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Icon Generator for Cat Game</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        canvas { border: 2px solid #ccc; margin: 10px; border-radius: 10px; }
+        button { padding: 10px 20px; margin: 10px; font-size: 16px; cursor: pointer; }
+        .instructions { background: #f0f0f0; padding: 15px; border-radius: 5px; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <h1>Cat Game Icon Generator</h1>
+    <div class="instructions">
+        <h3>Instructions:</h3>
+        <ol>
+            <li>Click "Generate Icons" to create the app icons</li>
+            <li>Right-click each canvas and "Save image as..."</li>
+            <li>Save as "icon-192.png" and "icon-512.png" respectively</li>
+            <li>Place these files in your game folder</li>
+        </ol>
+    </div>
+    
+    <button onclick="generateIcons()">Generate Icons</button>
+    <button onclick="downloadIcons()">Download Icons</button>
+    
+    <div>
+        <h3>192x192 Icon:</h3>
+        <canvas id="canvas192" width="192" height="192"></canvas>
+        
+        <h3>512x512 Icon:</h3>
+        <canvas id="canvas512" width="512" height="512"></canvas>
+    </div>
+    
+    <script>
+        function createIcon(canvas, size) {
+            const ctx = canvas.getContext('2d');
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, size, size);
+            
+            // Background with rounded corners
+            const cornerRadius = size * 0.1;
+            ctx.fillStyle = '#87CEEB';
+            ctx.beginPath();
+            ctx.roundRect(0, 0, size, size, cornerRadius);
+            ctx.fill();
+            
+            // Background gradient
+            const gradient = ctx.createRadialGradient(size/2, size/2, 0, size/2, size/2, size/2);
+            gradient.addColorStop(0, '#87CEEB');
+            gradient.addColorStop(1, '#4682B4');
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.roundRect(0, 0, size, size, cornerRadius);
+            ctx.fill();
+            
+            // Cat paw print
+            const centerX = size / 2;
+            const centerY = size / 2;
+            const scale = size / 192;
+            
+            ctx.fillStyle = '#333';
+            
+            // Main paw pad
+            ctx.beginPath();
+            ctx.ellipse(centerX, centerY + 10 * scale, 25 * scale, 35 * scale, 0, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            // Toe pads
+            const toePositions = [
+                {x: centerX - 20 * scale, y: centerY - 25 * scale, w: 12 * scale, h: 18 * scale},
+                {x: centerX - 5 * scale, y: centerY - 30 * scale, w: 12 * scale, h: 18 * scale},
+                {x: centerX + 10 * scale, y: centerY - 30 * scale, w: 12 * scale, h: 18 * scale},
+                {x: centerX + 25 * scale, y: centerY - 20 * scale, w: 12 * scale, h: 18 * scale}
+            ];
+            
+            toePositions.forEach(toe => {
+                ctx.beginPath();
+                ctx.ellipse(toe.x, toe.y, toe.w, toe.h, 0, 0, 2 * Math.PI);
+                ctx.fill();
+            });
+            
+            // Add laser dot
+            ctx.fillStyle = '#FF0000';
+            ctx.beginPath();
+            ctx.arc(size * 0.8, size * 0.2, 8 * scale, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            // Add small game elements
+            ctx.fillStyle = '#FFB6C1';
+            ctx.beginPath();
+            ctx.arc(size * 0.2, size * 0.8, 6 * scale, 0, 2 * Math.PI);
+            ctx.fill();
+        }
+        
+        function generateIcons() {
+            createIcon(document.getElementById('canvas192'), 192);
+            createIcon(document.getElementById('canvas512'), 512);
+        }
+        
+        function downloadCanvas(canvasId, filename) {
+            const canvas = document.getElementById(canvasId);
+            const link = document.createElement('a');
+            link.download = filename;
+            link.href = canvas.toDataURL('image/png');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+        
+        function downloadIcons() {
+            downloadCanvas('canvas192', 'icon-192.png');
+            setTimeout(() => {
+                downloadCanvas('canvas512', 'icon-512.png');
+            }, 500);
+        }
+        
+        // Auto-generate on page load
+        window.addEventListener('load', generateIcons);
+    </script>
+</body>
+</html>
